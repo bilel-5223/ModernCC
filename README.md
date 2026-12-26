@@ -14,7 +14,7 @@ A modern-style Control Center for iOS 9, by Bilel-DX.
 
 ## Install
 Add this source in Cydia, then install ModernCC:
-https://bilel-5223.github.io/ModernCC/
+https://bilel-dx.github.io/ModernCC/
 
 ## Known issues
 - The respring and screenshot toggles from the toggle tweak may not work properly.
