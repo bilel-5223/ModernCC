@@ -21,7 +21,22 @@ jobs:
         run: |
           unzip -o ModernCC-1.4-source.zip
           cd ModernCC-1.4
-          make package FINALPACKAGE=1 THEOS=$HOME/theos THEOS_PACKAGE_COMPRESSION=gzip
+          find . -type f -exec touch {} +
+          SDK=$HOME/theos/sdks/iPhoneOS9.3.sdk
+          for try in $(seq 1 30); do
+            if make package FINALPACKAGE=1 THEOS=$HOME/theos THEOS_PACKAGE_COMPRESSION=gzip > build.log 2>&1; then
+              cat build.log
+              exit 0
+            fi
+            lib=$(sed -n 's/.*file not found: \(\/usr\/lib\/[^ ]*\.dylib\) for architecture.*/\1/p' build.log | head -n 1)
+            if [ -z "$lib" ]; then break; fi
+            echo "Adding missing stub for $lib"
+            stub="$SDK${lib%.dylib}.tbd"
+            mkdir -p "$(dirname "$stub")"
+            printf '%s\n' '--- !tapi-tbd-v2' 'archs: [ armv7, armv7s ]' 'platform: ios' "install-name: $lib" 'exports:' '  - archs: [ armv7, armv7s ]' "    symbols: [ _mcc_stub_$try ]" '...' > "$stub"
+          done
+          cat build.log
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: ModernCC-deb
