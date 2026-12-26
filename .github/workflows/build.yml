@@ -68,7 +68,7 @@ jobs:
           printf '%s\n' 'Origin: Bilel-DX' 'Label: Bilel-DX' 'Suite: stable' 'Version: 1.0' 'Codename: ios' 'Architectures: iphoneos-arm' 'Components: main' "Description: Bilel-DX's tweaks" > Release
           echo '<h1>Bilel-DX repo</h1><p>Add this page address to Cydia.</p>' > index.html
           curl -fL "https://github.com/bilel-5223.png?size=200" -o /tmp/pfp
-convert /tmp/pfp -resize 120x120 CydiaIcon.png
+          convert /tmp/pfp -resize 120x120 CydiaIcon.png
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
