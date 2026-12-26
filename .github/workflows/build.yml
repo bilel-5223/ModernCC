@@ -22,6 +22,7 @@ jobs:
           unzip -o ModernCC-1.4-source.zip
           cd ModernCC-1.4
           find . -type f -exec touch {} +
+          sed -i "s/-fobjc-arc/-fobjc-arc -fno-optimize-sibling-calls/" Makefile
           SDK=$HOME/theos/sdks/iPhoneOS9.3.sdk
           for try in $(seq 1 30); do
             if make package FINALPACKAGE=1 THEOS=$HOME/theos THEOS_PACKAGE_COMPRESSION=gzip > build.log 2>&1; then
