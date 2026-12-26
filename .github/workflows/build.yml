@@ -1,8 +1,16 @@
 name: Build deb
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: publish
 jobs:
   build:
     runs-on: ubuntu-22.04
+    environment:
+      name: github-pages
     steps:
       - uses: actions/checkout@v4
       - name: Install tools
@@ -42,3 +50,24 @@ jobs:
         with:
           name: ModernCC-deb
           path: ModernCC-1.4/packages/*.deb
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(sed -n 's/^Version: *//p' ModernCC-1.4/control)
+          gh release create "v$VER" ModernCC-1.4/packages/*.deb --title "ModernCC $VER" --notes "ModernCC $VER" --target "$GITHUB_SHA" \
+            || gh release upload "v$VER" ModernCC-1.4/packages/*.deb --clobber
+      - name: Make Cydia repo
+        run: |
+          mkdir -p site/debs
+          cp ModernCC-1.4/packages/*.deb site/debs/
+          cd site
+          dpkg-scanpackages -m debs /dev/null > Packages
+          gzip -9kf Packages
+          bzip2 -9kf Packages
+          printf '%s\n' 'Origin: Bilel-DX' 'Label: Bilel-DX' 'Suite: stable' 'Version: 1.0' 'Codename: ios' 'Architectures: iphoneos-arm' 'Components: main' "Description: Bilel-DX's tweaks" > Release
+          echo '<h1>Bilel-DX repo</h1><p>Add this page address to Cydia.</p>' > index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
